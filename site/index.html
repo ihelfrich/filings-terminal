@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Filings Terminal</title>
+  <meta name="description" content="Ten years of SEC-reported financials for about a hundred large companies, with every number traced to its filing.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230F1B2D'/%3E%3Cpath d='M7 23V14M13 23V9M19 23V16M25 23V11' stroke='%23E9A23B' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <a class="brand" href="#/BX" aria-label="Filings Terminal home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 23V14M13 23V9M19 23V16M25 23V11"/></svg>
+      <span>Filings Terminal</span>
+    </a>
+    <div class="search" role="search">
+      <label for="q" class="visually-hidden">Find a company by ticker or name</label>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Ticker or company" aria-controls="results" aria-expanded="false">
+      <kbd aria-hidden="true">/</kbd>
+      <ul id="results" class="results" role="listbox" hidden></ul>
+    </div>
+    <nav class="views" aria-label="Views">
+      <a href="#/BX" data-view="company">Company</a>
+      <a href="#/compare/AAPL/MSFT" data-view="compare">Compare</a>
+      <a href="#/screener" data-view="screener">Screener</a>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1"></main>
+
+  <footer class="colophon">
+    <p>Every figure comes from companies' own 10-K filings, as reported to the SEC in XBRL and served by <a href="https://www.sec.gov/search-filings/edgar-application-programming-interfaces">data.sec.gov</a>. Click any number to open the filing it came from. <span id="stamp"></span></p>
+    <p>Built as a student project. Not investment advice.</p>
+  </footer>
+
+  <div id="tip" class="tip" role="status" hidden></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# One ticker per line. Grouped loosely; the pipeline looks up each company's SEC CIK.
+# Alternative asset managers
+BX KKR APO ARES CG OWL TPG BLK
+# Exchanges, data and payments
+V MA PYPL XYZ COIN HOOD SOFI AFRM FI FIS GPN ICE CME NDAQ SPGI MCO MSCI SCHW
+# Banks
+JPM BAC WFC C GS MS
+# Technology
+AAPL MSFT NVDA AMZN GOOGL META TSLA AVGO ORCL CRM ADBE AMD INTC CSCO IBM QCOM TXN NFLX NOW INTU UBER ABNB PLTR SNOW PANW CRWD
+# Real estate
+PLD AMT EQIX SPG O PSA WELL INVH
+# Consumer
+WMT COST HD LOW MCD SBUX NKE KO PEP PG TGT CMG LULU
+# Health care
+UNH JNJ LLY PFE MRK ABBV TMO ISRG
+# Industrials and energy
+XOM CVX CAT DE BA GE HON UPS LMT RTX NEE
+# Media and telecom
+DIS CMCSA T VZ
