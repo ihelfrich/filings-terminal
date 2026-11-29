@@ -3,10 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="view-transition" content="same-origin">
   <title>Filings Terminal</title>
   <meta name="description" content="Ten years of SEC-reported financials for about a hundred large companies, with every number traced to its filing.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230F1B2D'/%3E%3Cpath d='M7 23V14M13 23V9M19 23V16M25 23V11' stroke='%23E9A23B' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css">
+  <meta name="theme-color" content="#0D1828">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230D1828'/%3E%3Cpath d='M7 23V14M13 23V9M19 23V16M25 23V11' stroke='%23EDA83F' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -15,27 +19,35 @@
       <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 23V14M13 23V9M19 23V16M25 23V11"/></svg>
       <span>Filings Terminal</span>
     </a>
-    <div class="search" role="search">
-      <label for="q" class="visually-hidden">Find a company by ticker or name</label>
-      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Ticker or company" aria-controls="results" aria-expanded="false">
-      <kbd aria-hidden="true">/</kbd>
-      <ul id="results" class="results" role="listbox" hidden></ul>
-    </div>
+    <button class="open-palette" type="button" aria-haspopup="dialog" aria-controls="palette">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span>Search 100+ companies</span>
+      <kbd id="mod-k">⌘K</kbd>
+    </button>
     <nav class="views" aria-label="Views">
       <a href="#/BX" data-view="company">Company</a>
-      <a href="#/compare/AAPL/MSFT" data-view="compare">Compare</a>
-      <a href="#/screener" data-view="screener">Screener</a>
+      <a href="#/compare/BX/KKR" data-view="compare">Compare</a>
+      <a href="#/screener" data-view="screener">Market</a>
     </nav>
   </header>
+  <div class="tape" aria-label="Latest revenue growth for every company"><div class="tape-track" id="tape"></div></div>
 
   <main id="main" tabindex="-1"></main>
 
   <footer class="colophon">
     <p>Every figure comes from companies' own 10-K filings, as reported to the SEC in XBRL and served by <a href="https://www.sec.gov/search-filings/edgar-application-programming-interfaces">data.sec.gov</a>. Click any number to open the filing it came from. <span id="stamp"></span></p>
-    <p>Built as a student project. Not investment advice.</p>
+    <p>A student project. Not investment advice. <a href="https://github.com/ihelfrich/filings-terminal">Source on GitHub</a>.</p>
   </footer>
 
+  <div id="palette" class="palette" role="dialog" aria-modal="true" aria-label="Search companies" hidden>
+    <div class="palette-box">
+      <label for="q" class="visually-hidden">Ticker or company name</label>
+      <input id="q" type="text" autocomplete="off" spellcheck="false" placeholder="Ticker, company or sector" role="combobox" aria-controls="results" aria-expanded="true">
+      <ul id="results" role="listbox"></ul>
+      <footer><span><kbd>↑</kbd> <kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span><span><kbd>esc</kbd> close</span></footer>
+    </div>
+  </div>
   <div id="tip" class="tip" role="status" hidden></div>
-  <script type="module" src="app.js"></script>
+  <script type="module" src="app.js?v=2"></script>
 </body>
 </html>
