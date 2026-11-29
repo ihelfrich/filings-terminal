@@ -3,7 +3,8 @@
 const $ = (sel, root = document) => root.querySelector(sel);
 const main = $("#main");
 const tip = $("#tip");
-const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches || new URLSearchParams(location.search).has("still");
+if (new URLSearchParams(location.search).has("still")) document.documentElement.classList.add("still"); // for screenshots: final state, no motion
 const cache = new Map();
 let index = [];
 
@@ -61,7 +62,16 @@ const LEDGER = [
 ];
 // Derived values cite the filing of the line they are built from.
 const SOURCE_OF = { gross_margin: "revenue", operating_margin: "operating_income", net_margin: "net_income", fcf_margin: "operating_cash_flow", free_cash_flow: "operating_cash_flow", roe: "net_income", revenue_growth: "revenue", net_debt: "cash", total_debt: "cash", net_debt_to_ebitda: "operating_income", payout: "buybacks" };
-const COLORS = { amber: "#EDA83F", steel: "#8EA4CC", loss: "#F0776A" };
+// Colors come from the active theme's CSS tokens, so the charts always match the page.
+let COLORS = {};
+function readTheme() {
+  const cs = getComputedStyle(document.documentElement);
+  const v = (name) => cs.getPropertyValue(name).trim();
+  COLORS = { amber: v("--s1"), steel: v("--s2"), loss: v("--neg"), mapNeg: v("--map-neg"), mapMid: v("--map-mid"), mapPos: v("--map-pos") };
+}
+readTheme();
+const hexRgb = (h) => { const n = parseInt(h.replace("#", ""), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+const inkOn = ([r, g, b]) => (0.2126 * r + 0.7152 * g + 0.0722 * b > 150 ? "#0E0E0C" : "#FFFFFF");
 
 // ---------- data ----------
 async function loadIndex() {
@@ -264,7 +274,7 @@ class Chart {
         const prevP = s.points.find((q) => q.x === x - 1);
         const g = fmt === money && p?.y != null && prevP?.y > 0 ? p.y / prevP.y - 1 : null;
         const color = COLORS[s.colorName || (si ? "steel" : "amber")];
-        return `<div class="row"><span><i class="sw" style="background:${color}"></i>${esc(s.name)}</span><b>${fmt(p?.y)}</b></div>${g != null ? `<div class="row"><span></span><span style="color:${g >= 0 ? "#1F7A55" : "#B3392E"}">${signedPct(g)} on FY${String(x - 1).slice(2)}</span></div>` : ""}`;
+        return `<div class="row"><span><i class="sw" style="background:${color}"></i>${esc(s.name)}</span><b>${fmt(p?.y)}</b></div>${g != null ? `<div class="row"><span></span><span style="color:${g >= 0 ? "var(--tip-ink)" : "var(--neg)"}">${signedPct(g)} on FY${String(x - 1).slice(2)}</span></div>` : ""}`;
       }).join("");
       const src = this.sourceFor(series, x, metricKey);
       this.readout.innerHTML = `<div class="yr">Fiscal ${x}</div>${rows}${src ? `<small>${esc(src.form)} filed ${esc(src.filed)} · click to open</small>` : ""}`;
@@ -473,11 +483,10 @@ function squarify(items, x, y, w, h) {
   return out;
 }
 function growthColor(g) {
-  if (g == null) return "#273246";
+  const neutral = hexRgb(COLORS.mapMid), gain = hexRgb(COLORS.mapPos), loss = hexRgb(COLORS.mapNeg);
+  if (g == null) return neutral;
   const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
-  const neutral = [52, 64, 79], gain = [47, 154, 112], loss = [180, 71, 63];
-  const c = g >= 0 ? mix(neutral, gain, Math.min(1, g / 0.25)) : mix(neutral, loss, Math.min(1, -g / 0.15));
-  return `rgb(${c.join(",")})`;
+  return g >= 0 ? mix(neutral, gain, Math.min(1, g / 0.25)) : mix(neutral, loss, Math.min(1, -g / 0.15));
 }
 const SCREEN_COLS = [
   ["ticker", "Ticker", (c) => `<span class="tk">${c.ticker}</span>`],
@@ -529,7 +538,7 @@ function drawMap(body, rows, enter) {
       const c = t.d.c;
       const fs = Math.max(10, Math.min(30, Math.sqrt(t.w * t.h) / 7));
       const size = t.w < 34 || t.h < 20 ? "tiny" : t.w < 80 || t.h < 52 ? "small" : "";
-      html += `<a class="tile ${size}" href="#/${c.ticker}" data-t="${c.ticker}" style="left:${t.x}px;top:${t.y}px;width:${t.w}px;height:${t.h}px;background:${growthColor(c.revenue_growth)};--fs:${fs}px;--i:${n++}">${t.w > 22 && t.h > 14 ? `<b>${c.ticker}</b>` : ""}<span class="g">${signedPct(c.revenue_growth)}</span><span>${money(c.revenue)}</span></a>`;
+      html += `<a class="tile ${size}" href="#/${c.ticker}" data-t="${c.ticker}" style="left:${t.x}px;top:${t.y}px;width:${t.w}px;height:${t.h}px;background:rgb(${growthColor(c.revenue_growth).join(",")});color:${inkOn(growthColor(c.revenue_growth))};--fs:${fs}px;--i:${n++}">${t.w > 22 && t.h > 14 ? `<b>${c.ticker}</b>` : ""}<span class="g">${signedPct(c.revenue_growth)}</span><span>${money(c.revenue)}</span></a>`;
     }
   }
   map.innerHTML = html;

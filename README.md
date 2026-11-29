@@ -1,5 +1,7 @@
 # Filings Terminal
 
+![Blackstone in Filings Terminal](docs/company.png)
+
 Ten years of financials for about a hundred large companies, pulled straight from what they report to the SEC, cleaned into one consistent table and published as a fast static website. Every number links back to the 10-K it came from.
 
 Press ⌘K (Ctrl K on Windows) and type a ticker, and revenue, margins, cash flow and debt for the last decade animate in; switch metrics and the chart morphs from one to the next. A market map shows all hundred companies at once, sized by revenue and colored by growth. A short list of signals flags what a careful analyst would ask about first: a company paying out more than it generates, profits that are not turning into cash, shrinking margins, dilution. Two companies can be put side by side, and a screener sorts all hundred by any metric.
@@ -57,6 +59,6 @@ Spot checks against published figures: Apple fiscal 2024 revenue of $391,035 mil
 - Read the text of the 10-K, not just the numbers: pull the risk factors section and show what changed from last year.
 - A "Deal Studio" tab: take a company's actual cash flows and run a simple leveraged buyout on them.
 
-Typefaces: Instrument Serif and Geist, both under the SIL Open Font License, served from `site/fonts/`.
+Typefaces: Bricolage Grotesque and Geist, both under the SIL Open Font License, served from `site/fonts/`.
 
 Not investment advice. Data is as reported by the companies to the SEC.
