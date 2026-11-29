@@ -22,8 +22,15 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE_DATA = ROOT / "site" / "data"
 
 
+OVERRIDES: dict[str, int] = {}
+
+
 def read_universe(path: Path) -> list[tuple[str, str]]:
-    """(ticker, sector) pairs; a comment line names the sector for the tickers below it."""
+    """(ticker, sector) pairs; a comment line names the sector for the tickers below it.
+
+    Write TICKER=CIK to pin a ticker to a specific SEC entity, for example when a
+    company's history sits under an older entity after a reorganization.
+    """
     pairs, sector = [], "Other"
     for line in path.read_text().splitlines():
         line = line.strip()
@@ -34,7 +41,11 @@ def read_universe(path: Path) -> list[tuple[str, str]]:
             if not label.lower().startswith("one ticker"):
                 sector = label
             continue
-        pairs.extend((ticker.upper(), sector) for ticker in line.split())
+        for token in line.split():
+            ticker, _, cik = token.partition("=")
+            if cik:
+                OVERRIDES[ticker.upper()] = int(cik)
+            pairs.append((ticker.upper(), sector))
     return pairs
 
 
@@ -62,15 +73,23 @@ def latest_annual_filing(submissions: dict) -> dict | None:
 
 
 def build_company(client: SecClient, ticker: str, sector: str) -> dict | None:
-    cik = client.lookup_cik(ticker)
-    if cik is None:
+    pinned = OVERRIDES.get(ticker)
+    ciks = [pinned] if pinned else client.lookup_ciks(ticker)
+    if not ciks:
         print(f"  {ticker}: no exact ticker match in EDGAR, skipped")
         return None
-    submissions = client.submissions(cik)
-    if ticker not in [t.upper() for t in submissions.get("tickers", [])]:
-        print(f"  {ticker}: CIK {cik} does not list this ticker, skipped")
+    best = None
+    for cik in ciks:
+        submissions = client.submissions(cik)
+        if not pinned and ticker not in [t.upper() for t in submissions.get("tickers", [])]:
+            continue
+        rows = derive(annual_table(client.company_facts(cik)), bank=sector == "Banks")
+        if best is None or len(rows) > len(best[2]):
+            best = (cik, submissions, rows)
+    if best is None:
+        print(f"  {ticker}: no EDGAR entity lists this ticker, skipped")
         return None
-    rows = derive(annual_table(client.company_facts(cik)), bank=sector == "Banks")
+    cik, submissions, rows = best
     if len(rows) < 3 or rows[-1].get("revenue") is None and rows[-1].get("net_income") is None:
         print(f"  {ticker}: too little annual data in us-gaap facts, skipped")
         return None

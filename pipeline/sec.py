@@ -55,12 +55,17 @@ class SecClient:
     def submissions(self, cik: int) -> dict:
         return self._get(f"https://data.sec.gov/submissions/CIK{cik:010d}.json", f"submissions-{cik}.json")
 
-    def lookup_cik(self, ticker: str) -> int | None:
-        """Resolve a ticker through EDGAR's entity search, keeping only an exact ticker match."""
+    def lookup_ciks(self, ticker: str) -> list[int]:
+        """Every EDGAR entity whose ticker list contains exactly this ticker.
+
+        Usually one, but a company that reorganizes under a new holding company
+        can briefly have two entities sharing a ticker.
+        """
         query = urllib.parse.urlencode({"keysTyped": ticker})
         result = self._get(f"https://efts.sec.gov/LATEST/search-index?{query}", f"lookup-{ticker}.json")
+        ciks = []
         for hit in result.get("hits", {}).get("hits", []):
             tickers = [t.strip().upper() for t in hit["_source"].get("tickers", "").split(",")]
             if ticker.upper() in tickers:
-                return int(hit["_id"])
-        return None
+                ciks.append(int(hit["_id"]))
+        return ciks

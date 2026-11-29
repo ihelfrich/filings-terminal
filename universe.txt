@@ -1,8 +1,9 @@
 # One ticker per line. Grouped loosely; the pipeline looks up each company's SEC CIK.
+# TICKER=CIK pins a ticker: Exxon moved XOM to a new holding company in 2026, but its filings history is under CIK 34088.
 # Alternative asset managers
 BX KKR APO ARES CG OWL TPG BLK
 # Exchanges, data and payments
-V MA PYPL XYZ COIN HOOD SOFI AFRM FI FIS GPN ICE CME NDAQ SPGI MCO MSCI SCHW
+V MA PYPL XYZ COIN HOOD SOFI AFRM FISV FIS GPN ICE CME NDAQ SPGI MCO MSCI SCHW
 # Banks
 JPM BAC WFC C GS MS
 # Technology
@@ -14,6 +15,6 @@ WMT COST HD LOW MCD SBUX NKE KO PEP PG TGT CMG LULU
 # Health care
 UNH JNJ LLY PFE MRK ABBV TMO ISRG
 # Industrials and energy
-XOM CVX CAT DE BA GE HON UPS LMT RTX NEE
+XOM=34088 CVX CAT DE BA GE HON UPS LMT RTX NEE
 # Media and telecom
 DIS CMCSA T VZ

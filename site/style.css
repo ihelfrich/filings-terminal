@@ -180,7 +180,7 @@ main { padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 4vw, 3rem) 3rem; max-width:
 .screen { width: 100%; border-collapse: collapse; font-size: .92rem; }
 .screen th, .screen td { padding: .55rem .7rem; text-align: right; border-top: 1px solid var(--rule); white-space: nowrap; }
 .screen th:first-child, .screen td:first-child, .screen th:nth-child(2), .screen td:nth-child(2) { text-align: left; }
-.screen thead th { border-top: 0; color: var(--muted); font-weight: 500; position: sticky; top: 4.4rem; background: var(--navy); }
+.screen thead th { border-top: 0; color: var(--muted); font-weight: 500; }
 .screen thead button { all: unset; cursor: pointer; }
 .screen thead button:focus-visible { outline: 2px solid var(--amber); }
 .screen thead th[aria-sort] button { color: var(--paper); }
@@ -216,5 +216,6 @@ main { padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 4vw, 3rem) 3rem; max-width:
   .search kbd { display: none; }
   .views { justify-content: space-between; }
   .chart { aspect-ratio: 4 / 3; }
+  .filing-link { text-align: left; }
   .screen thead th { position: static; }
 }
